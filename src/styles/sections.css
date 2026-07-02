@@ -1,0 +1,1113 @@
+/* ============================================================================
+   sections.css — per-section styling
+   ========================================================================== */
+
+/* ─────────────────────────── Loader ─────────────────────────────────────── */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--ink-950);
+  transition: opacity 0.7s var(--ease-out), visibility 0.7s var(--ease-out);
+}
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader__brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--mint-300);
+}
+.loader__track {
+  position: relative;
+  width: clamp(160px, 22vw, 240px);
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loader__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--mint-300);
+  transition: width 0.3s var(--ease-out);
+}
+
+/* ─────────────────────────── Canvas ─────────────────────────────────────── */
+#webgl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+}
+
+/* ─────────────────────── Ghost wordmark (behind the jar) ────────────────── */
+/* Sits UNDER the transparent canvas, so the rendered 3D jar genuinely
+   occludes the letters — the “type behind the product” effect. */
+.ghost {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ghost);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ghost__word {
+  font-family: var(--font-ghost);
+  font-style: italic;
+  font-size: clamp(6rem, 26vw, 26rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  transform: translateY(-6vh); /* optical center behind the jar */
+  background: linear-gradient(
+    115deg,
+    var(--ghost-g1) 0%,
+    var(--ghost-g2) 28%,
+    var(--ghost-g3) 55%,
+    var(--ghost-g1) 78%,
+    var(--ghost-g4) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, opacity;
+}
+
+/* ─────────────── Veil: grain + vignette (premium texture) ───────────────── */
+/* Above canvas + sections, below the overlay copy so text stays crisp. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-veil);
+  pointer-events: none;
+  background: radial-gradient(
+      120% 90% at 50% 42%,
+      transparent 58%,
+      rgba(0, 0, 0, 0.3) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* ─────────────────────────── Custom cursor ──────────────────────────────── */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+body.has-cursor .cursor {
+  opacity: 1;
+}
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--bone);
+}
+.cursor__ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(244, 241, 234, 0.6);
+  transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+.cursor.is-hover .cursor__ring {
+  width: 52px;
+  height: 52px;
+  border-color: var(--bone);
+}
+.cursor.is-down .cursor__ring {
+  width: 26px;
+  height: 26px;
+}
+
+/* ─────────────────────────── Navbar ─────────────────────────────────────── */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  transition: background var(--dur-med) var(--ease-out),
+    backdrop-filter var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out);
+}
+.nav__inner {
+  position: relative;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 0 var(--pad);
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: height var(--dur-med) var(--ease-out);
+}
+.nav.is-scrolled {
+  background: color-mix(in srgb, var(--ink-950) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.2) blur(14px);
+  backdrop-filter: saturate(1.2) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.nav.is-scrolled .nav__inner {
+  height: 60px;
+}
+
+.nav__brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: var(--text-hi);
+  display: inline-flex;
+  align-items: flex-start;
+}
+.nav__brand-mark {
+  font-size: 0.5em;
+  line-height: 1;
+  margin-left: 0.15em;
+  margin-top: 0.15em;
+  color: var(--muted);
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+.nav__link {
+  position: relative;
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-hi);
+  padding: 6px 0;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+/* underline-draw micro-interaction */
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--mint-300);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.nav__link:hover::after,
+.nav__link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.nav__link--active {
+  color: var(--mint-300);
+}
+.nav__link--active::after {
+  transform: scaleX(1);
+  background: var(--sage-300);
+}
+
+.nav__toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.nav__toggle span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: var(--text-hi);
+  transition: transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.nav.is-open .nav__toggle span:nth-child(1) {
+  transform: translateY(3.75px) rotate(45deg);
+}
+.nav.is-open .nav__toggle span:nth-child(2) {
+  transform: translateY(-3.75px) rotate(-45deg);
+}
+
+/* Mobile menu panel */
+.nav__menu {
+  display: none;
+  flex-direction: column;
+  padding: var(--space-2) var(--pad) var(--space-4);
+  background: color-mix(in srgb, var(--ink-950) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__menu-link {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-hi);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.nav__menu-link:last-child {
+  border-bottom: 0;
+}
+
+/* ─────────────────────────── Stage / overlay ────────────────────────────── */
+/* The scroll-driver. Tall + transparent so the fixed canvas shows through. */
+.stage {
+  position: relative;
+  z-index: var(--z-content);
+  height: 480vh; /* scroll length for the pinned story (JS may retune) */
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Fixed overlay holding hero copy, callouts and connectors. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+}
+.overlay__frame {
+  position: absolute;
+  inset: 0;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: calc(var(--nav-h) + var(--space-4)) var(--pad) var(--space-6);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* Hero copy */
+.hero__eyebrow {
+  grid-row: 1;
+  align-self: start;
+  flex-wrap: wrap;
+}
+.hero__eyebrow-no {
+  color: var(--text-mid);
+}
+.hero__hint {
+  grid-row: 3;
+  justify-self: end;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hero__hint .eyebrow {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.3em;
+  color: var(--sage-300);
+}
+.hero__hint-line {
+  width: 1px;
+  height: 56px;
+  background: var(--line-strong);
+  overflow: hidden;
+  position: relative;
+}
+.hero__hint-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mint-300);
+  animation: hint-slide 2.4s var(--ease-inout) infinite;
+}
+@keyframes hint-slide {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ── Hero atmosphere: feature card, spec list, product tag ──────────────────
+   These fill out the hero (the mockup's upper-left block + right-hand text +
+   the "Brand" arrow). They blur, fade and drift up on scroll (phase B). */
+.hero__card {
+  /* Liquid-glass feature card, anchored bottom-left where the title used to
+     sit. Absolute inside .overlay__frame, whose padding box is the containing
+     block — so 0/0 aligns with the content column / bottom padding edge. */
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(228px, 23vw, 312px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: linear-gradient(
+      160deg,
+      rgba(168, 213, 188, 0.07),
+      rgba(168, 213, 188, 0.015) 38%,
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--ink-800) 48%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(238, 242, 236, 0.12);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -12px 24px -18px rgba(168, 213, 188, 0.25);
+  will-change: transform, opacity, filter;
+  /* Interactive (facts expand + tilt) inside a pointer-events:none overlay. */
+  pointer-events: auto;
+}
+
+/* Supplement facts: collapsed; grows UPWARD on hover/.is-open since the card
+   is bottom-anchored. Rows are filled from ingredients data by main.js. */
+.hero__card-facts-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--mint-400);
+}
+.hero__card-facts-label b {
+  font-weight: 500;
+  transition: transform 0.4s var(--ease-out);
+}
+.hero__card:hover .hero__card-facts-label b,
+.hero__card.is-open .hero__card-facts-label b {
+  transform: rotate(45deg);
+}
+.hero__card-facts-list {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.55s var(--ease-out);
+}
+.hero__card:hover .hero__card-facts-list,
+.hero__card.is-open .hero__card-facts-list {
+  max-height: 360px;
+}
+.hero__card-facts-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--text-mid);
+}
+.hero__card-facts-list li:last-child {
+  border-bottom: 0;
+}
+.hero__card-facts-list li span:last-child {
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+}
+.hero__card-label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+.hero__card-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-family: var(--font-display);
+  color: var(--text-hi);
+}
+.hero__card-stat b {
+  font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+}
+.hero__card-stat em {
+  font-style: normal;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.hero__card-note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-mid);
+}
+
+.hero__specs {
+  position: absolute;
+  right: 0;
+  top: 30vh; /* mid-right, mirroring the feature card */
+  width: clamp(174px, 18vw, 232px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  will-change: transform, opacity, filter;
+}
+.hero__spec {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  text-align: right;
+}
+.hero__spec-no {
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  color: var(--text-low);
+  font-feature-settings: 'tnum' 1;
+}
+.hero__spec-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--text-hi);
+}
+.hero__spec-line {
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.hero__tag {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(72px, 13vh, 150px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  will-change: transform, opacity, filter;
+}
+.hero__tag-arrow {
+  position: relative;
+  width: 1px;
+  height: 34px;
+  background: var(--line-strong);
+}
+.hero__tag-arrow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  transform: translateX(-50%) rotate(45deg);
+}
+.hero__tag-text {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-mid);
+}
+
+/* Eyebrow that takes over once the bottle opens (driven by JS opacity).
+   0/0 = the content column origin, so it lands exactly where the hero
+   eyebrow was (offsets are relative to .overlay__frame's padding box). */
+.stage-eyebrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  color: var(--mint-300);
+}
+
+/* ─────────────────────────── Callouts + connectors ──────────────────────── */
+.connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.connectors line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.connectors circle {
+  fill: var(--mint-300);
+}
+
+.callouts {
+  position: absolute;
+  inset: 0;
+}
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(150px, 17vw, 200px);
+  opacity: 0;
+  will-change: transform, opacity;
+  /* Hoverable: card highlight lights the matching 3D pill (and vice versa).
+     Hidden cards are visibility:hidden, so they never intercept the pointer. */
+  pointer-events: auto;
+}
+.callout--left {
+  text-align: right;
+}
+.callout__index {
+  display: block;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+}
+.callout__name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--text-hi);
+  margin-top: 5px;
+  line-height: 1.15;
+  transition: color 0.25s var(--ease-out);
+}
+.callout.is-hot .callout__name {
+  color: var(--mint-300);
+}
+.callout__dose {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+}
+.callout__blurb {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-mid);
+  margin-top: 6px;
+}
+
+/* ─────────────────────────── Formula (reduced fallback) ─────────────────── */
+.formula {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--ink-950);
+  padding: var(--space-20) 0;
+}
+.formula__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.formula__title {
+  font-size: var(--fs-h2);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-10);
+}
+.formula__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+.formula__item {
+  background: var(--ink-900);
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.formula__item:hover {
+  background: var(--ink-800);
+}
+.formula__item .i-index {
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+}
+.formula__item .i-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  color: var(--text-hi);
+}
+.formula__item .i-dose {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+}
+.formula__item .i-blurb {
+  font-size: 0.9375rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+/* ─────────────────────────── Statement ──────────────────────────────────── */
+.statement {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--ink-950);
+  /* Short top pad so the title lands right after the stage handoff. */
+  padding: clamp(var(--space-10), 10vh, var(--space-16)) 0
+    clamp(var(--space-20), 22vh, var(--space-32));
+}
+/* Handoff scrim: rises from the viewport bottom over the last ~30vh of the
+   stage scroll, so the departing jar/capsules fade under a gradient instead
+   of being cut by a hard section edge. */
+.statement::before {
+  content: '';
+  position: absolute;
+  top: -30vh;
+  left: 0;
+  right: 0;
+  height: 30vh;
+  background: linear-gradient(to bottom, rgba(10, 13, 11, 0), var(--ink-950));
+  pointer-events: none;
+}
+.statement__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.statement__title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  max-width: 16ch;
+  margin-top: var(--space-3);
+}
+.statement__body {
+  margin-top: var(--space-6);
+  max-width: 46ch;
+  color: var(--text-mid);
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+  line-height: 1.55;
+}
+
+/* ─────────────────────────── Marquee divider ────────────────────────────── */
+/* Outlined type strip between the statement and the ritual. Pure CSS motion
+   (paused under reduced motion in base.css media query below). */
+.marquee {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--ink-950);
+  border-block: 1px solid var(--line);
+  padding: var(--space-3) 0;
+  overflow: hidden;
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide 30s linear infinite;
+}
+.marquee__inner {
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(238, 242, 236, 0.22);
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .marquee__inner {
+    color: rgba(238, 242, 236, 0.14);
+  }
+}
+@keyframes marquee-slide {
+  to {
+    transform: translateX(-50%); /* two copies → seamless loop */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none;
+  }
+}
+
+/* ─────────────────────────── Ritual ─────────────────────────────────────── */
+.ritual {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--ink-950);
+  padding: var(--space-20) 0;
+}
+.ritual__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.ritual__title {
+  font-size: var(--fs-h2);
+  margin-top: var(--space-2);
+  max-width: 18ch;
+}
+.ritual__steps {
+  list-style: none; /* base reset only covers ul */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8) var(--space-6);
+  margin-top: var(--space-10);
+}
+.ritual__no {
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--mint-400);
+  font-feature-settings: 'tnum' 1;
+}
+.ritual__line {
+  display: block;
+  height: 1px;
+  background: var(--line-strong);
+  margin: var(--space-2) 0 var(--space-3);
+}
+.ritual__name {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-hi);
+}
+.ritual__body {
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-mid);
+  max-width: 34ch;
+}
+
+/* ─────────────────────────── CTA ────────────────────────────────────────── */
+.cta {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--ink-950);
+  padding: var(--space-24) 0 var(--space-20);
+}
+.cta__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cta__title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: var(--tracking-display);
+  margin-top: var(--space-2);
+}
+.cta__body {
+  margin-top: var(--space-3);
+  color: var(--text-mid);
+  max-width: 44ch;
+}
+.cta__form {
+  margin-top: var(--space-6);
+  display: flex;
+  gap: var(--space-2);
+  width: min(460px, 100%);
+}
+.cta__input {
+  flex: 1;
+  min-width: 0;
+  background: color-mix(in srgb, var(--ink-800) 60%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 14px 22px;
+  color: var(--text-hi);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.cta__input::placeholder {
+  color: var(--text-low);
+}
+.cta__input:focus {
+  outline: none;
+  border-color: var(--mint-400);
+}
+.cta__button {
+  border-radius: 999px;
+  padding: 14px 28px;
+  background: var(--mint-300); /* the 10% accent, used at full strength once */
+  color: var(--ink-950);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  transition: background var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.cta__button:hover {
+  background: var(--mint-400);
+  transform: translateY(-1px);
+}
+.cta__legal {
+  margin-top: var(--space-3);
+  font-size: 0.75rem;
+  color: var(--text-low);
+}
+
+/* ─────────────────────────── Footer ─────────────────────────────────────── */
+.footer {
+  position: relative;
+  z-index: var(--z-content);
+  background: var(--green-900); /* subtle green panel step against ink-950 */
+  color: var(--bone);
+  border-top: 1px solid var(--line);
+  padding: var(--space-16) 0 var(--space-6);
+}
+.footer__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.footer__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+.footer__brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.9;
+  color: var(--bone);
+}
+.footer__links {
+  display: flex;
+  gap: var(--space-4);
+}
+.footer__links a {
+  position: relative;
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--sage-300);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.footer__links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background: var(--bone);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.footer__links a:hover {
+  color: var(--bone);
+}
+.footer__links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.footer__rule {
+  height: 1px;
+  background: var(--line-dark);
+  margin: var(--space-8) 0 var(--space-4);
+  transform-origin: left center;
+}
+.footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.footer__legal {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--sage-300);
+}
+.footer__legal--muted {
+  color: var(--sage-300); /* solid sage clears AA on green-900 (0.6 alpha did not) */
+}
+
+/* ─────────────────────────── Toast ──────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translate(-50%, 16px);
+  z-index: var(--z-toast);
+  padding: 12px 20px;
+  background: var(--bone);
+  color: var(--ink-950);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ─────────────────────────── Reduced / no-webgl layout ──────────────────── */
+/* In these modes the fixed overlay collapses to the first viewport only,
+   the static formula grid is shown, and connectors are hidden. */
+.is-reduced .overlay,
+.no-webgl .overlay {
+  position: absolute;
+  height: 100vh;
+}
+/* Ghost wordmark exists only in the first viewport in static modes. Dim the
+   inner word (not #ghost — revealHero writes inline opacity on the container,
+   which would override a container-level cap) when there is no jar to occlude it. */
+.is-reduced .ghost,
+.no-webgl .ghost {
+  position: absolute;
+  height: 100vh;
+}
+.no-webgl .ghost__word {
+  opacity: 0.45;
+}
+.is-reduced .stage,
+.no-webgl .stage {
+  height: 100vh;
+}
+.is-reduced .connectors,
+.no-webgl .connectors,
+.is-reduced .callouts,
+.no-webgl .callouts {
+  display: none;
+}
+.is-reduced .hero__hint,
+.no-webgl .hero__hint {
+  display: none;
+}
+.is-reduced .stage-eyebrow,
+.no-webgl .stage-eyebrow {
+  display: none;
+}
+
+/* ─────────────────────────── Responsive ─────────────────────────────────── */
+/* Below this the growing bottle needs the whole stage; drop the hero extras.
+   The glass card stays — with the title gone it carries the hero copy. */
+@media (max-width: 960px) {
+  .hero__specs,
+  .hero__tag {
+    display: none;
+  }
+  .hero__card {
+    width: clamp(200px, 56vw, 268px);
+  }
+}
+
+@media (max-width: 760px) {
+  .nav__links {
+    display: none;
+  }
+  .nav__toggle {
+    display: flex;
+  }
+  .nav.is-open .nav__menu {
+    display: flex;
+  }
+  .overlay__frame {
+    padding-bottom: var(--space-10);
+  }
+  .hero__hint {
+    display: none;
+  }
+  /* Cards narrow on small screens; fewer ingredient meshes handled in JS. */
+  .callout {
+    width: clamp(116px, 38vw, 150px);
+  }
+  .callout__blurb {
+    display: none; /* keep just name + index legible at phone widths */
+  }
+  .footer__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .ritual__steps {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  .cta__form {
+    flex-direction: column;
+  }
+  .cta__button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero__card {
+    width: min(88vw, 300px);
+  }
+}
+
+/* Coarse pointer (touch): no custom cursor regardless of width. */
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button {
+    cursor: auto;
+  }
+}

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="VIRIDIS — everything your body needs in one daily capsule, presented as a 3D scroll-driven prototype. Placeholder brand for portfolio demonstration."
+    />
+    <title>VIRIDIS — Foundational daily formula</title>
+
+    <!-- Fonts: grotesk system + Instrument Serif italic for the giant ghost
+         wordmark only (serif-vs-grotesk contrast, per the premium reference). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@1&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="module" src="/src/main.js"></script>
+  </head>
+
+  <body class="is-loading">
+    <!-- Skip link: first focusable element so keyboard users can bypass the nav -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ───────────────────────── Loader ───────────────────────── -->
+    <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+      <div class="loader__brand">VIRIDIS</div>
+      <div class="loader__track"><span class="loader__bar" id="loader-bar"></span></div>
+    </div>
+
+    <!-- ─────────────── Ghost wordmark (under the canvas) ────────── -->
+    <!-- Giant serif italic brand type. The transparent WebGL canvas renders
+         ABOVE this layer, so the 3D jar genuinely occludes the letters. -->
+    <div class="ghost" id="ghost" aria-hidden="true">
+      <span class="ghost__word">viridis</span>
+    </div>
+
+    <!-- ──────────────────── Fixed WebGL canvas ─────────────────── -->
+    <!-- Transparent canvas over the ghost layer; the ink page colour shows through. -->
+    <canvas id="webgl" aria-hidden="true"></canvas>
+
+    <!-- Grain + vignette veil (above scene/sections, below overlay copy) -->
+    <div class="veil" aria-hidden="true"></div>
+
+    <!-- Custom cursor (degrades away on touch / reduced-motion) -->
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <span class="cursor__dot"></span>
+      <span class="cursor__ring"></span>
+    </div>
+
+    <!-- ───────────────────────── Navbar ────────────────────────── -->
+    <header class="nav" id="nav">
+      <div class="nav__inner">
+        <a class="nav__brand" href="#top" aria-label="VIRIDIS — home">VIRIDIS<span class="nav__brand-mark" aria-hidden="true">®</span></a>
+
+        <nav class="nav__links" aria-label="Primary">
+          <a class="nav__link nav__link--active" href="#top" aria-current="page" data-magnetic>Home</a>
+          <a class="nav__link" href="#" data-soon data-magnetic>Products</a>
+          <a class="nav__link" href="#" data-soon data-magnetic>About&nbsp;Us</a>
+        </nav>
+
+        <button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </div>
+
+      <!-- Mobile menu panel -->
+      <div class="nav__menu" id="nav-menu" hidden>
+        <a class="nav__menu-link" href="#top">Home</a>
+        <a class="nav__menu-link" href="#" data-soon>Products</a>
+        <a class="nav__menu-link" href="#" data-soon>About Us</a>
+      </div>
+    </header>
+
+    <span id="top"></span>
+
+    <!-- ───────────────────────── Main ──────────────────────────── -->
+    <main id="main">
+      <!-- Visual hero copy lives in the fixed overlay; keep a semantic h1. -->
+      <h1 class="sr-only">VIRIDIS — everything essential in one daily capsule.</h1>
+      <!-- The stage section is an empty, tall scroll-driver. All visible
+           story content lives in the fixed .overlay layer below, projected
+           over the fixed canvas. (See §9 design note in scroll-choreography.js.) -->
+      <section class="stage" id="stage" aria-label="Product reveal"></section>
+
+      <!-- Static, accessible ingredient grid. Shown only when motion is
+           reduced or WebGL is unavailable; populated from data/ingredients.js. -->
+      <section class="formula" id="formula" hidden>
+        <div class="formula__inner">
+          <p class="eyebrow" data-reveal>Inside the formula</p>
+          <h2 class="formula__title">
+            <span class="mask"><span data-reveal>What&rsquo;s in every dose.</span></span>
+          </h2>
+          <ul class="formula__list" id="formula-list"></ul>
+        </div>
+      </section>
+
+      <!-- ──────────── Quiet brand statement ──────────── -->
+      <section class="statement" id="statement" aria-label="Our principle">
+        <div class="statement__inner">
+          <h2 class="statement__title">
+            <span class="mask"><span data-reveal>We removed everything</span></span>
+            <span class="mask"><span data-reveal>that wasn&rsquo;t doing</span></span>
+            <span class="mask"><span data-reveal>the work.</span></span>
+          </h2>
+          <p class="statement__body" data-reveal>
+            We clinically researched every element that your body needs, with
+            adequate dosages, and made our Viridis blend.
+          </p>
+        </div>
+      </section>
+
+      <!-- ──────────── Marquee divider (outlined type strip) ──────────── -->
+      <section class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span class="marquee__inner">Clinical doses&ensp;·&ensp;Third-party tested&ensp;·&ensp;One capsule daily&ensp;·&ensp;No fillers&ensp;·&ensp;</span>
+          <span class="marquee__inner">Clinical doses&ensp;·&ensp;Third-party tested&ensp;·&ensp;One capsule daily&ensp;·&ensp;No fillers&ensp;·&ensp;</span>
+        </div>
+      </section>
+
+      <!-- ──────────── The ritual: how it's used ──────────── -->
+      <section class="ritual" id="ritual" aria-label="The ritual">
+        <div class="ritual__inner">
+          <h2 class="ritual__title">
+            <span class="mask"><span data-reveal>One capsule every day</span></span>
+            <span class="mask"><span data-reveal>All you need for your system</span></span>
+          </h2>
+          <ol class="ritual__steps">
+            <li class="ritual__step" data-reveal>
+              <span class="ritual__no">01</span>
+              <span class="ritual__line" data-line></span>
+              <h3 class="ritual__name">Take it with breakfast</h3>
+              <p class="ritual__body">
+                One capsule alongside your morning coffee — that&rsquo;s the
+                entire routine. Nothing to stack or keep track of.
+              </p>
+            </li>
+            <li class="ritual__step" data-reveal>
+              <span class="ritual__no">02</span>
+              <span class="ritual__line" data-line></span>
+              <h3 class="ritual__name">Your body does the rest</h3>
+              <p class="ritual__body">
+                All twelve compounds arrive at the doses the research actually
+                used, in forms your body absorbs well.
+              </p>
+            </li>
+            <li class="ritual__step" data-reveal>
+              <span class="ritual__no">03</span>
+              <span class="ritual__line" data-line></span>
+              <h3 class="ritual__name">The effect compounds</h3>
+              <p class="ritual__body">
+                Stay consistent for a few weeks and it starts to show — you
+                sleep deeper and carry steadier energy through the day.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ──────────── First-batch CTA ──────────── -->
+      <section class="cta" id="cta" aria-label="Early access">
+        <div class="cta__inner">
+          <h2 class="cta__title">
+            <span class="mask"><span data-reveal>Be first in line.</span></span>
+          </h2>
+          <p class="cta__body" data-reveal>
+            VIRIDIS ships in limited runs. Leave your email for early access
+            to the first batch.
+          </p>
+          <form class="cta__form" data-reveal data-soon-form>
+            <input
+              class="cta__input"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              aria-label="Email address"
+              autocomplete="email"
+            />
+            <button class="cta__button" type="button" data-soon data-magnetic>Notify me</button>
+          </form>
+          <p class="cta__legal" data-reveal>Prototype — no emails are collected.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ───────────────────────── Footer ────────────────────────── -->
+    <footer class="footer" aria-label="Footer">
+      <div class="footer__inner">
+        <div class="footer__top">
+          <a class="footer__brand" href="#top">VIRIDIS</a>
+          <nav class="footer__links" aria-label="Footer">
+            <a href="#top">Home</a>
+            <a href="#" data-soon>Products</a>
+            <a href="#" data-soon>About Us</a>
+          </nav>
+        </div>
+        <div class="footer__rule" data-line></div>
+        <div class="footer__bottom">
+          <p class="footer__legal">© 2026 VIRIDIS — a placeholder brand built for portfolio demonstration.</p>
+          <p class="footer__legal footer__legal--muted">Not a real product, and no health claims are implied.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ─────────────────── Fixed story overlay ─────────────────── -->
+    <!-- Sits above the canvas; the hero copy, callout cards and the SVG
+         connector lines all live here and are driven by the scroll timeline. -->
+    <div class="overlay" id="overlay" aria-hidden="false">
+      <div class="overlay__frame">
+        <p class="hero__eyebrow eyebrow" id="hero-eyebrow">
+          <span class="mask"><span data-reveal>Foundational nutrition</span></span>
+          <span class="hero__eyebrow-no" data-reveal>/ 01</span>
+        </p>
+
+        <!-- Feature panel (upper-left zone of the mockup) — a frosted card that
+             stands in for a hero visual and carries a single proof point. -->
+        <aside class="hero__card" id="hero-card" data-reveal data-cursor>
+          <span class="hero__card-label">Inside every dose</span>
+          <span class="hero__card-stat"><b>12</b><em>active<br />compounds</em></span>
+          <span class="hero__card-note">
+            Each one is dosed at the level the research supports — nothing in
+            here is filler.
+          </span>
+          <!-- Supplement facts: collapsed by default, expands upward on
+               hover (fine pointers) or tap (.is-open). Rows filled by JS. -->
+          <div class="hero__card-facts" id="hero-facts">
+            <span class="hero__card-facts-label">Supplement facts<b aria-hidden="true">+</b></span>
+            <ul class="hero__card-facts-list"></ul>
+          </div>
+        </aside>
+
+        <!-- Spec list (upper-right text zone of the mockup) -->
+        <ul class="hero__specs" id="hero-specs" data-reveal aria-label="What makes it different">
+          <li class="hero__spec">
+            <span class="hero__spec-no">01</span>
+            <span class="hero__spec-name">Third-party tested</span>
+            <span class="hero__spec-line"></span>
+          </li>
+          <li class="hero__spec">
+            <span class="hero__spec-no">02</span>
+            <span class="hero__spec-name">Clinical doses</span>
+            <span class="hero__spec-line"></span>
+          </li>
+          <li class="hero__spec">
+            <span class="hero__spec-no">03</span>
+            <span class="hero__spec-name">One capsule daily</span>
+            <span class="hero__spec-line"></span>
+          </li>
+        </ul>
+
+        <!-- Product annotation (the "Brand" arrow from the mockup) -->
+        <div class="hero__tag" id="hero-tag" data-reveal aria-hidden="true">
+          <span class="hero__tag-arrow"></span>
+          <span class="hero__tag-text">VIRIDIS · daily formula</span>
+        </div>
+
+        <div class="hero__hint" id="hero-hint" aria-hidden="true">
+          <span class="eyebrow">Scroll</span>
+          <span class="hero__hint-line"></span>
+        </div>
+
+        <!-- Eyebrow that takes over once the bottle opens (phase C onward) -->
+        <p class="stage-eyebrow eyebrow" id="stage-eyebrow" aria-hidden="true">Inside the formula</p>
+      </div>
+
+      <!-- SVG hairline connectors (drawn in by JS, one line per ingredient) -->
+      <svg class="connectors" id="connectors" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <!-- Callout cards, positioned each frame to their ingredient (filled by JS) -->
+      <ul class="callouts" id="callouts" aria-label="Ingredients"></ul>
+    </div>
+
+    <!-- "Coming soon" toast for the styled-only nav links -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Skip link target / no-JS note -->
+    <noscript>
+      <style>
+        .overlay,
+        .loader,
+        .ghost,
+        .veil,
+        #webgl {
+          display: none !important;
+        }
+        .formula {
+          display: block !important;
+        }
+        .mask > span {
+          transform: none !important;
+        }
+        [data-line] {
+          transform: scaleX(1) !important;
+        }
+        [data-reveal] {
+          opacity: 1 !important;
+        }
+      </style>
+    </noscript>
+  </body>
+</html>

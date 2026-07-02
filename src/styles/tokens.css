@@ -1,0 +1,118 @@
+/* ============================================================================
+   tokens.css — design tokens (color, type, spacing, motion)
+   Dark premium system: green-tinted near-black inks + mint accents.
+   Pure #fff / #000 are banned for surfaces.
+   ========================================================================== */
+
+:root {
+  /* ---- Color: dark ink system ---------------------------------------------
+     60-30-10: ~60% near-black ink (page), ~30% deep-green family (panels,
+     cards, jar, footer), ~10% mint accent (links, indices, highlights). */
+  --ink-950: #0a0d0b; /* page background — green-tinted near-black (60%) */
+  --ink-900: #0f1a14; /* alt panel bg — deep-green family (30%) */
+  --ink-800: #17271f; /* lifted surface (frosted card base, hovers) */
+
+  /* Bottle greens kept for the 3D palette + footer panel step */
+  --green-900: #14271e;
+  --green-700: #1b3a2f;
+  --green-500: #2e5a47;
+  --green-300: #4d7a64;
+  --sage-300: #8fa99b; /* muted sage — secondary accents */
+  --bone: #f4f1ea; /* now a light *text/inversion* color, not a surface */
+  --bone-dim: #e9e4d8;
+  --bone-bright: #faf8f3;
+  --clay: #c9b79c; /* warm accent, used sparingly (capsule palette) */
+
+  /* Mint accents (brand accent on dark) */
+  --mint-300: #a8d5bc; /* primary accent — high contrast on ink */
+  --mint-400: #8fc7a9;
+
+  /* Text tiers on dark */
+  --text-hi: #eef2ec;
+  --text-mid: rgba(238, 242, 236, 0.72);
+  --text-low: rgba(238, 242, 236, 0.5); /* labels / decorative, large sizes only */
+
+  --line: rgba(238, 242, 236, 0.14); /* hairline rule on dark */
+  --line-strong: rgba(238, 242, 236, 0.3);
+  --line-dark: rgba(238, 242, 236, 0.14); /* footer alias — same hairline on dark */
+
+  /* Ghost wordmark metallic gradient stops */
+  --ghost-g1: #e8ece7;
+  --ghost-g2: #b9c9bd;
+  --ghost-g3: #5c7466;
+  --ghost-g4: #8fa99b;
+
+  /* Semantic surface roles */
+  --bg: var(--ink-950);
+  --fg: var(--text-hi);
+  --muted: #9db4a6; /* eyebrows / muted copy on ink */
+  --accent: var(--mint-300);
+
+  /* ---- Typography -------------------------------------------------------- */
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Space Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-ghost: 'Instrument Serif', Georgia, serif; /* giant ghost wordmark only */
+
+  /* Fluid type scale (clamp). */
+  --fs-display: clamp(3.5rem, 9vw, 8rem);
+  --fs-h2: clamp(2rem, 4.6vw, 3.75rem);
+  --fs-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --fs-body: clamp(1rem, 0.55vw + 0.9rem, 1.125rem);
+  --fs-small: 0.875rem;
+  --fs-label: 0.75rem;
+
+  --lh-tight: 0.95;
+  --lh-snug: 1.08;
+  --lh-body: 1.62;
+
+  --tracking-label: 0.18em;
+  --tracking-tight: -0.02em;
+  --tracking-display: -0.03em;
+
+  /* ---- Spacing: 8px base scale ------------------------------------------- */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-10: 80px;
+  --space-12: 96px;
+  --space-16: 128px;
+  --space-20: 160px;
+  --space-24: 200px;
+  --space-32: 280px;
+
+  /* ---- Layout ------------------------------------------------------------ */
+  --maxw: 1320px;
+  --pad: clamp(20px, 5vw, 72px); /* gutter */
+  --nav-h: 76px;
+
+  /* ---- Radii / shadow (minimal) ------------------------------------------ */
+  --radius: 3px;
+  --radius-lg: 4px;
+  --shadow-soft: 0 24px 60px -30px rgba(0, 0, 0, 0.65);
+
+  /* ---- Motion ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.28s;
+  --dur-med: 0.5s;
+  --dur-slow: 0.8s;
+
+  /* ---- Z-index scale -----------------------------------------------------
+     Ghost type sits UNDER the transparent WebGL canvas so the rendered jar
+     genuinely occludes the letters; sections (content) must stay above the
+     canvas for the statement handoff to cover the scene. */
+  --z-ghost: 0;
+  --z-canvas: 1;
+  --z-content: 2;
+  --z-veil: 3;
+  --z-overlay: 4;
+  --z-nav: 20;
+  --z-cursor: 60;
+  --z-toast: 70;
+  --z-loader: 90;
+}
